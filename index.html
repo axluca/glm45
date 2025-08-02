@@ -1,0 +1,1211 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Running GLM 4.5 on the Edge: Complete Implementation Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --info-color: #3498db;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f8f9fa;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 1.5rem;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        nav ul li a:hover {
+            color: var(--primary-color);
+        }
+        
+        .hero {
+            background: linear-gradient(rgba(44, 62, 80, 0.85), rgba(52, 152, 219, 0.85)), url('https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 6rem 0;
+            text-align: center;
+            position: relative;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .section {
+            padding: 4rem 0;
+        }
+        
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: var(--secondary-color);
+            text-align: center;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h3 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .requirements-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+        }
+        
+        .requirements-table th, .requirements-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .requirements-table th {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .requirements-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .requirements-table tr:hover {
+            background-color: #e2e2e2;
+        }
+        
+        .step {
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--primary-color);
+            padding-left: 1.5rem;
+        }
+        
+        .step h4 {
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+        }
+        
+        .code-block {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 1rem;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .collapsible {
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            padding: 1rem;
+            width: 100%;
+            border: none;
+            text-align: left;
+            outline: none;
+            font-size: 1rem;
+            border-radius: 5px;
+            margin-bottom: 0.5rem;
+            transition: background-color 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .collapsible:hover {
+            background-color: #2980b9;
+        }
+        
+        .collapsible-icon {
+            transition: transform 0.3s;
+        }
+        
+        .collapsible.active .collapsible-icon {
+            transform: rotate(180deg);
+        }
+        
+        .content {
+            padding: 0 1rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: white;
+            border-radius: 0 0 5px 5px;
+        }
+        
+        .sidebar {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            width: 250px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+            z-index: 50;
+        }
+        
+        .sidebar h3 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .sidebar ul {
+            list-style: none;
+        }
+        
+        .sidebar ul li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar ul li a {
+            color: #333;
+            text-decoration: none;
+            display: block;
+            padding: 0.5rem;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .sidebar ul li a:hover {
+            background-color: var(--light-color);
+        }
+        
+        .tab-container {
+            margin: 2rem 0;
+        }
+        
+        .tab-buttons {
+            display: flex;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab-button {
+            background-color: transparent;
+            border: none;
+            padding: 1rem;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab-button.active {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 1rem;
+            animation: fadeIn 0.5s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        footer {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 3rem 0 2rem;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        
+        .footer-column h3 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column ul li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-column ul li a {
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column ul li a:hover {
+            color: var(--primary-color);
+        }
+        
+        .copyright {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--success-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: none;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            display: block;
+            animation: slideIn 0.5s, slideOut 0.5s 2.5s;
+            animation-fill-mode: forwards;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateX(0); }
+            to { transform: translateX(100%); }
+        }
+        
+        .image-container {
+            margin: 2rem 0;
+            text-align: center;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .image-caption {
+            margin-top: 0.5rem;
+            font-style: italic;
+            color: #666;
+        }
+        
+        .feature-image {
+            float: right;
+            margin: 0 0 1rem 1rem;
+            max-width: 300px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        @media (max-width: 992px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .feature-image {
+                float: none;
+                display: block;
+                margin: 1rem auto;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .header-content {
+                flex-direction: column;
+            }
+            
+            nav ul {
+                margin-top: 1rem;
+            }
+            
+            nav ul li {
+                margin: 0 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">GLM 4.5 Edge Guide</div>
+            <nav>
+                <ul>
+                    <li><a href="#intro">Introduction</a></li>
+                    <li><a href="#hardware">Hardware</a></li>
+                    <li><a href="#edge-setup">Edge Setup</a></li>
+                    <li><a href="#server-setup">Server Setup</a></li>
+                    <li><a href="#troubleshooting">Troubleshooting</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <h1>Running GLM 4.5 on the Edge</h1>
+            <p>A complete implementation guide for setting up GLM 4.5 locally on your PC or virtual server with optimal performance</p>
+            <a href="#intro" class="btn">Get Started</a>
+        </div>
+    </section>
+
+    <div class="container">
+        <div class="sidebar">
+            <h3>Quick Navigation</h3>
+            <ul>
+                <li><a href="#intro">Introduction</a></li>
+                <li><a href="#ideal-pc">Ideal PC Configuration</a></li>
+                <li><a href="#minimal-server">Minimal Virtual Server</a></li>
+                <li><a href="#edge-setup">Edge Implementation</a></li>
+                <li><a href="#server-setup">Virtual Server Setup</a></li>
+                <li><a href="#troubleshooting">Troubleshooting</a></li>
+            </ul>
+        </div>
+
+        <section id="intro" class="section">
+            <h2 class="section-title">Introduction</h2>
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="AI and Machine Learning Concept" class="feature-image">
+                <p>GLM 4.5 is a powerful large language model developed by Zhipu AI that can be run locally on your personal computer or server. This guide will walk you through the hardware requirements, setup process, and optimization techniques to get GLM 4.5 running effectively on your own system, whether you're using a personal computer or setting up a virtual server.</p>
+                <p>Running AI models locally offers numerous advantages including privacy, low latency, and the ability to work offline. With the right hardware and configuration, you can create a powerful AI assistant that runs entirely on your own infrastructure.</p>
+            </div>
+        </section>
+
+        <section id="hardware" class="section">
+            <h2 class="section-title">Hardware Requirements</h2>
+            
+            <div class="image-container">
+                <img src="https://images.unsplash.com/photo-1591805486947-8f4b11d6ece0?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Computer Hardware Components" style="max-width: 800px;">
+                <p class="image-caption">High-performance hardware is essential for running large language models efficiently</p>
+            </div>
+            
+            <div id="ideal-pc" class="card">
+                <h3>Ideal PC Configuration for Running GLM 4.5</h3>
+                
+                <button class="collapsible">
+                    <span>CPU Requirements</span>
+                    <i class="fas fa-chevron-down collapsible-icon"></i>
+                </button>
+                <div class="content">
+                    <ul>
+                        <li><strong>Recommended:</strong> AMD Ryzen 9 7950X or Intel Core i9-13900K</li>
+                        <li><strong>Minimum:</strong> AMD Ryzen 7 5800X or Intel Core i7-12700K</li>
+                        <li>A powerful multi-core processor helps with tokenization and other non-GPU tasks</li>
+                    </ul>
+                </div>
+                
+                <button class="collapsible">
+                    <span>GPU Requirements</span>
+                    <i class="fas fa-chevron-down collapsible-icon"></i>
+                </button>
+                <div class="content">
+                    <ul>
+                        <li><strong>Recommended:</strong> NVIDIA RTX 4090 (24GB VRAM)</li>
+                        <li><strong>Good Alternative:</strong> NVIDIA RTX 3090 (24GB VRAM)</li>
+                        <li><strong>Minimum Viable:</strong> NVIDIA RTX 3060 (12GB VRAM) or RTX 4060 Ti (16GB VRAM)</li>
+                        <li>Note: NVIDIA GPUs are preferred due to better CUDA support</li>
+                    </ul>
+                </div>
+                
+                <button class="collapsible">
+                    <span>RAM Requirements</span>
+                    <i class="fas fa-chevron-down collapsible-icon"></i>
+                </button>
+                <div class="content">
+                    <ul>
+                        <li><strong>Recommended:</strong> 64GB DDR5</li>
+                        <li><strong>Minimum:</strong> 32GB DDR4</li>
+                        <li>Sufficient RAM is crucial for handling large context windows and preventing system slowdowns</li>
+                    </ul>
+                </div>
+                
+                <button class="collapsible">
+                    <span>Storage Requirements</span>
+                    <i class="fas fa-chevron-down collapsible-icon"></i>
+                </button>
+                <div class="content">
+                    <ul>
+                        <li><strong>Recommended:</strong> 2TB NVMe SSD (PCIe 4.0 or higher)</li>
+                        <li><strong>Minimum:</strong> 1TB NVMe SSD</li>
+                        <li>Fast storage significantly improves model loading times</li>
+                    </ul>
+                </div>
+                
+                <button class="collapsible">
+                    <span>Power Supply & Cooling</span>
+                    <i class="fas fa-chevron-down collapsible-icon"></i>
+                </button>
+                <div class="content">
+                    <ul>
+                        <li><strong>Power Supply:</strong> 1000W 80+ Gold certified recommended</li>
+                        <li><strong>Cooling:</strong> Liquid cooling for CPU recommended, with adequate case cooling</li>
+                        <li>LLM inference generates significant heat, especially during extended sessions</li>
+                    </ul>
+                </div>
+                
+                <button class="collapsible">
+                    <span>Operating System</span>
+                    <i class="fas fa-chevron-down collapsible-icon"></i>
+                </button>
+                <div class="content">
+                    <ul>
+                        <li><strong>Recommended:</strong> Ubuntu 22.04 LTS or Windows 11 with WSL2</li>
+                        <li><strong>Alternative:</strong> macOS 14+ (Sonoma) on Apple Silicon</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div id="minimal-server" class="card">
+                <h3>Minimal Virtual Server Configuration</h3>
+                
+                <button class="collapsible">
+                    <span>Cloud Provider Options</span>
+                    <i class="fas fa-chevron-down collapsible-icon"></i>
+                </button>
+                <div class="content">
+                    <ul>
+                        <li><strong>Recommended:</strong> AWS (g5.12xlarge or g5.24xlarge instances)</li>
+                        <li><strong>Alternative:</strong> Google Cloud (A3 instances) or Azure (NCasT4_v3 series)</li>
+                        <li><strong>Budget Option:</strong> Vultr, Hetzner, or Linode with GPU-enabled instances</li>
+                    </ul>
+                </div>
+                
+                <button class="collapsible">
+                    <span>Minimum Viable Specifications</span>
+                    <i class="fas fa-chevron-down collapsible-icon"></i>
+                </button>
+                <div class="content">
+                    <ul>
+                        <li><strong>GPU:</strong> 1x NVIDIA A10G (24GB VRAM) or equivalent</li>
+                        <li><strong>vCPUs:</strong> 8 cores</li>
+                        <li><strong>RAM:</strong> 32GB</li>
+                        <li><strong>Storage:</strong> 500GB NVMe SSD</li>
+                        <li><strong>Network:</strong> 1 Gbps</li>
+                    </ul>
+                </div>
+                
+                <button class="collapsible">
+                    <span>Recommended Specifications for Better Performance</span>
+                    <i class="fas fa-chevron-down collapsible-icon"></i>
+                </button>
+                <div class="content">
+                    <ul>
+                        <li><strong>GPU:</strong> 2x NVIDIA A100 (40GB VRAM each) or 4x NVIDIA A10G</li>
+                        <li><strong>vCPUs:</strong> 16 cores</li>
+                        <li><strong>RAM:</strong> 64GB</li>
+                        <li><strong>Storage:</strong> 1TB NVMe SSD</li>
+                        <li><strong>Network:</strong> 10 Gbps</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="edge-setup" class="section">
+            <h2 class="section-title">Edge Implementation Process</h2>
+            
+            <div class="image-container">
+                <img src="https://images.unsplash.com/photo-1544383822-9bbf58c0f11c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Local AI Setup" style="max-width: 800px;">
+                <p class="image-caption">Setting up GLM 4.5 on your local machine for private, low-latency AI processing</p>
+            </div>
+            
+            <div class="card">
+                <h3>Step-by-Step Process for Edge Implementation</h3>
+                
+                <div class="tab-container">
+                    <div class="tab-buttons">
+                        <button class="tab-button active" data-tab="preparing">Preparing System</button>
+                        <button class="tab-button" data-tab="drivers">GPU Drivers</button>
+                        <button class="tab-button" data-tab="ollama">Installing Ollama</button>
+                        <button class="tab-button" data-tab="model">Downloading Model</button>
+                        <button class="tab-button" data-tab="optimizing">Optimizing</button>
+                        <button class="tab-button" data-tab="webui">Web Interface</button>
+                    </div>
+                    
+                    <div class="tab-content active" id="preparing">
+                        <div class="step">
+                            <h4>For Windows Users:</h4>
+                            <ol>
+                                <li>Update your system to the latest version of Windows 11</li>
+                                <li>Install WSL2 (Windows Subsystem for Linux):
+                                    <div class="code-block">wsl --install</div>
+                                </li>
+                                <li>Install Ubuntu 22.04 LTS from the Microsoft Store</li>
+                                <li>Launch Ubuntu and update packages:
+                                    <div class="code-block">sudo apt update && sudo apt upgrade -y</div>
+                                </li>
+                            </ol>
+                        </div>
+                        
+                        <div class="step">
+                            <h4>For Linux Users:</h4>
+                            <ol>
+                                <li>Ensure you're running Ubuntu 22.04 LTS or a compatible distribution</li>
+                                <li>Update your system:
+                                    <div class="code-block">sudo apt update && sudo apt upgrade -y</div>
+                                </li>
+                            </ol>
+                        </div>
+                        
+                        <div class="step">
+                            <h4>For macOS Users:</h4>
+                            <ol>
+                                <li>Ensure you're running macOS 14+ (Sonoma)</li>
+                                <li>Install Homebrew if you haven't already:
+                                    <div class="code-block">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"</div>
+                                </li>
+                                <li>Install necessary dependencies:
+                                    <div class="code-block">brew install cmake git wget</div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="drivers">
+                        <div class="step">
+                            <h4>For NVIDIA GPUs:</h4>
+                            <ol>
+                                <li>Add the NVIDIA repository:
+                                    <div class="code-block">sudo add-apt-repository ppa:graphics-drivers/ppa
+sudo apt update</div>
+                                </li>
+                                <li>Install the latest drivers:
+                                    <div class="code-block">sudo apt install nvidia-driver-535</div>
+                                </li>
+                                <li>Reboot your system</li>
+                                <li>Verify installation:
+                                    <div class="code-block">nvidia-smi</div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="ollama">
+                        <div class="step">
+                            <h4>Installing Ollama</h4>
+                            <p>Ollama is a tool that makes it easy to run LLMs locally:</p>
+                            <ol>
+                                <li>Download and install Ollama:
+                                    <div class="code-block">curl -fsSL https://ollama.com/install.sh | sh</div>
+                                </li>
+                                <li>Start the Ollama service:
+                                    <div class="code-block">sudo systemctl start ollama
+sudo systemctl enable ollama</div>
+                                </li>
+                                <li>Verify installation:
+                                    <div class="code-block">ollama --version</div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="model">
+                        <div class="step">
+                            <h4>Downloading and Running GLM 4.5</h4>
+                            <ol>
+                                <li>Download the GLM 4.5 model:
+                                    <div class="code-block">ollama pull glm4:latest</div>
+                                    <p>Note: This is a large model (around 13GB for the 4-bit quantized version), so it may take some time depending on your internet connection.</p>
+                                </li>
+                                <li>Run the model:
+                                    <div class="code-block">ollama run glm4:latest</div>
+                                </li>
+                                <li>Test the model by asking a question:
+                                    <div class="code-block">>>> Hello, who are you?</div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="optimizing">
+                        <div class="step">
+                            <h4>Optimizing Performance</h4>
+                            <ol>
+                                <li>Adjust the number of GPU layers (if you have limited VRAM):
+                                    <div class="code-block">ollama run glm4:latest --num-gpu-layers 30</div>
+                                </li>
+                                <li>Set context window size (adjust based on your available RAM):
+                                    <div class="code-block">ollama run glm4:latest --ctx-size 4096</div>
+                                </li>
+                                <li>For better performance, create a modelfile:
+                                    <div class="code-block">FROM glm4:latest
+PARAMETER num_gpu 1
+PARAMETER num_gpu_layers 40
+PARAMETER ctx_size 8192</div>
+                                    <p>Save this as <code>Modelfile</code> and then create a custom model:</p>
+                                    <div class="code-block">ollama create myglm4 -f Modelfile
+ollama run myglm4</div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="webui">
+                        <div class="step">
+                            <h4>Setting Up a Web Interface (Optional)</h4>
+                            <ol>
+                                <li>Install Open WebUI:
+                                    <div class="code-block">docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main</div>
+                                </li>
+                                <li>Access the web interface at <code>http://localhost:3000</code></li>
+                                <li>Configure Open WebUI to use your local Ollama instance</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="server-setup" class="section">
+            <h2 class="section-title">Virtual Server Setup Process</h2>
+            
+            <div class="image-container">
+                <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2072&q=80" alt="Cloud Servers" style="max-width: 800px;">
+                <p class="image-caption">Cloud-based virtual servers provide scalable infrastructure for running GLM 4.5</p>
+            </div>
+            
+            <div class="card">
+                <h3>Step-by-Step Process for Virtual Server Configuration</h3>
+                
+                <div class="tab-container">
+                    <div class="tab-buttons">
+                        <button class="tab-button active" data-tab="server-setup">Setting Up Server</button>
+                        <button class="tab-button" data-tab="server-deps">Dependencies</button>
+                        <button class="tab-button" data-tab="server-drivers">GPU Drivers</button>
+                        <button class="tab-button" data-tab="server-ollama">Ollama Setup</button>
+                        <button class="tab-button" data-tab="server-model">Model Setup</button>
+                        <button class="tab-button" data-tab="server-webui">Web Interface</button>
+                        <button class="tab-button" data-tab="server-security">Security</button>
+                    </div>
+                    
+                    <div class="tab-content active" id="server-setup">
+                        <p>Setting up a virtual server for GLM 4.5 requires provisioning a cloud instance with GPU capabilities. Below are detailed instructions for setting up on AWS and Google Cloud platforms:</p>
+                        
+                        <div class="step">
+                            <h4>For AWS:</h4>
+                            <ol>
+                                <li>Log in to your AWS Console</li>
+                                <li>Navigate to EC2 Dashboard</li>
+                                <li>Click "Launch Instances"</li>
+                                <li>Choose an appropriate GPU instance (e.g., g5.12xlarge)</li>
+                                <li>Configure the instance with:
+                                    <ul>
+                                        <li>Ubuntu 22.04 LTS AMI</li>
+                                        <li>At least 32GB RAM</li>
+                                        <li>500GB GP3 SSD</li>
+                                    </ul>
+                                </li>
+                                <li>Configure security groups to allow:
+                                    <ul>
+                                        <li>SSH (port 22)</li>
+                                        <li>HTTP (port 80)</li>
+                                        <li>HTTPS (port 443)</li>
+                                        <li>Custom port for Ollama API (default 11434)</li>
+                                    </ul>
+                                </li>
+                            </ol>
+                        </div>
+                        
+                        <div class="step">
+                            <h4>For Google Cloud:</h4>
+                            <ol>
+                                <li>Log in to Google Cloud Console</li>
+                                <li>Navigate to Compute Engine</li>
+                                <li>Click "Create Instance"</li>
+                                <li>Choose an appropriate GPU instance (e.g., A3 instance)</li>
+                                <li>Configure with:
+                                    <ul>
+                                        <li>Ubuntu 22.04 LTS</li>
+                                        <li>At least 32GB RAM</li>
+                                        <li>500GB SSD</li>
+                                    </ul>
+                                </li>
+                                <li>Configure firewall rules to allow necessary ports</li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="server-deps">
+                        <div class="step">
+                            <h4>Installing Dependencies</h4>
+                            <ol>
+                                <li>SSH into your server:
+                                    <div class="code-block">ssh -i your-key.pem ubuntu@your-server-ip</div>
+                                </li>
+                                <li>Update the system:
+                                    <div class="code-block">sudo apt update && sudo apt upgrade -y</div>
+                                </li>
+                                <li>Install necessary packages:
+                                    <div class="code-block">sudo apt install -y python3 python3-pip git wget curl</div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="server-drivers">
+                        <div class="step">
+                            <h4>Installing GPU Drivers</h4>
+                            <ol>
+                                <li>Add the NVIDIA repository:
+                                    <div class="code-block">sudo add-apt-repository ppa:graphics-drivers/ppa
+sudo apt update</div>
+                                </li>
+                                <li>Install the latest drivers:
+                                    <div class="code-block">sudo apt install -y nvidia-driver-535</div>
+                                </li>
+                                <li>Install CUDA Toolkit:
+                                    <div class="code-block">wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
+sudo dpkg -i cuda-keyring_1.1-1_all.deb
+sudo apt-get update
+sudo apt-get -y install cuda</div>
+                                </li>
+                                <li>Reboot the server:
+                                    <div class="code-block">sudo reboot</div>
+                                </li>
+                                <li>Verify installation:
+                                    <div class="code-block">nvidia-smi</div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="server-ollama">
+                        <div class="step">
+                            <h4>Installing Ollama</h4>
+                            <ol>
+                                <li>Download and install Ollama:
+                                    <div class="code-block">curl -fsSL https://ollama.com/install.sh | sh</div>
+                                </li>
+                                <li>Start the Ollama service:
+                                    <div class="code-block">sudo systemctl start ollama
+sudo systemctl enable ollama</div>
+                                </li>
+                                <li>Configure Ollama to listen on all interfaces (for remote access):
+                                    <div class="code-block">sudo systemctl edit ollama</div>
+                                    Add the following:
+                                    <div class="code-block">[Service]
+Environment="OLLAMA_HOST=0.0.0.0"</div>
+                                </li>
+                                <li>Restart Ollama:
+                                    <div class="code-block">sudo systemctl restart ollama</div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="server-model">
+                        <div class="step">
+                            <h4>Downloading and Running GLM 4.5</h4>
+                            <ol>
+                                <li>Download the GLM 4.5 model:
+                                    <div class="code-block">ollama pull glm4:latest</div>
+                                </li>
+                                <li>Test the model:
+                                    <div class="code-block">ollama run glm4:latest "Hello, who are you?"</div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="server-webui">
+                        <div class="step">
+                            <h4>Setting Up a Web Interface</h4>
+                            <ol>
+                                <li>Install Docker:
+                                    <div class="code-block">sudo apt install -y docker.io
+sudo systemctl start docker
+sudo systemctl enable docker</div>
+                                </li>
+                                <li>Install Open WebUI:
+                                    <div class="code-block">docker run -d -p 8080:8080 --add-host=host.docker.internal:host-gateway -v open-webui:/app/backend/data --name open-webui --restart always ghcr.io/open-webui/open-webui:main</div>
+                                </li>
+                                <li>Configure Nginx as a reverse proxy (optional):
+                                    <div class="code-block">sudo apt install -y nginx
+sudo nano /etc/nginx/sites-available/ollama</div>
+                                    Add the following configuration:
+                                    <div class="code-block">server {
+    listen 80;
+    server_name your-domain.com;
+
+    location / {
+        proxy_pass http://localhost:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}</div>
+                                    Enable the site:
+                                    <div class="code-block">sudo ln -s /etc/nginx/sites-available/ollama /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl restart nginx</div>
+                                </li>
+                                <li>Set up SSL with Let's Encrypt (optional):
+                                    <div class="code-block">sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d your-domain.com</div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="server-security">
+                        <div class="step">
+                            <h4>Securing Your Server</h4>
+                            <ol>
+                                <li>Configure a firewall:
+                                    <div class="code-block">sudo ufw allow 22
+sudo ufw allow 80
+sudo ufw allow 443
+sudo ufw enable</div>
+                                </li>
+                                <li>Set up authentication for Ollama API:
+                                    <div class="code-block">sudo systemctl edit ollama</div>
+                                    Add the following:
+                                    <div class="code-block">[Service]
+Environment="OLLAMA_HOST=0.0.0.0"
+Environment="OLLAMA_API_KEY=your-secure-api-key"</div>
+                                    Restart Ollama:
+                                    <div class="code-block">sudo systemctl restart ollama</div>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="troubleshooting" class="section">
+            <h2 class="section-title">Troubleshooting Common Issues</h2>
+            
+            <div class="image-container">
+                <img src="https://images.unsplash.com/photo-1581094794329-c8112a89af12?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="Troubleshooting Technical Issues" style="max-width: 800px;">
+                <p class="image-caption">Common issues and their solutions when running GLM 4.5 locally</p>
+            </div>
+            
+            <div class="card-grid">
+                <div class="card">
+                    <h3>Out of Memory Errors</h3>
+                    <ul>
+                        <li>Reduce the context window size using <code>--ctx-size</code></li>
+                        <li>Reduce the number of GPU layers with <code>--num-gpu-layers</code></li>
+                        <li>Consider using a smaller quantized version of the model</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3>Slow Performance</h3>
+                    <ul>
+                        <li>Ensure you're using GPU acceleration (check with <code>nvidia-smi</code>)</li>
+                        <li>Increase the number of GPU layers if you have available VRAM</li>
+                        <li>Close memory-intensive applications while running the model</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3>Connection Issues with Remote Server</h3>
+                    <ul>
+                        <li>Check your security group/firewall settings</li>
+                        <li>Verify Ollama is configured to listen on all interfaces (<code>0.0.0.0</code>)</li>
+                        <li>Check if your API key is correctly configured</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3>Model Loading Failures</h3>
+                    <ul>
+                        <li>Ensure you have enough disk space (the model is several GB)</li>
+                        <li>Check your internet connection if downloading for the first time</li>
+                        <li>Try redownloading the model:
+                            <div class="code-block">ollama pull glm4:latest</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2 class="section-title">Conclusion</h2>
+            <div class="card">
+                <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80" alt="AI Future Technology" class="feature-image">
+                <p>Running GLM 4.5 on the edge provides privacy, low latency, and the ability to use the model without an internet connection. With the right hardware and configuration, you can create a powerful AI assistant that runs entirely on your own infrastructure.</p>
+                <p>Whether you're setting up on a high-end personal computer or a cloud-based virtual server, the process is straightforward with tools like Ollama. By following this guide, you'll have GLM 4.5 running locally in no time, ready to assist with a wide range of tasks.</p>
+                <p>Remember to keep your system updated and monitor resource usage, especially when running large models like GLM 4.5. With proper configuration and optimization, you can achieve impressive performance even on consumer-grade hardware.</p>
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-success" onclick="downloadPDF()">Download PDF Guide</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Resources</h3>
+                    <ul>
+                        <li><a href="#">GLM 4.5 Documentation</a></li>
+                        <li><a href="#">Ollama GitHub</a></li>
+                        <li><a href="#">Hardware Recommendations</a></li>
+                        <li><a href="#">Community Forums</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Tutorials</h3>
+                    <ul>
+                        <li><a href="#">Advanced Optimization</a></li>
+                        <li><a href="#">Fine-tuning GLM 4.5</a></li>
+                        <li><a href="#">Building Applications</a></li>
+                        <li><a href="#">Scaling Solutions</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Connect</h3>
+                    <ul>
+                        <li><a href="#">Twitter</a></li>
+                        <li><a href="#">GitHub</a></li>
+                        <li><a href="#">Discord</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 GLM 4.5 Edge Guide. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="notification" class="notification">
+        PDF download started!
+    </div>
+
+    <script>
+        // Collapsible functionality
+        const collapsibles = document.querySelectorAll('.collapsible');
+        collapsibles.forEach(button => {
+            button.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const content = this.nextElementSibling;
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                } else {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                }
+            });
+        });
+
+        // Tab functionality
+        const tabButtons = document.querySelectorAll('.tab-button');
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.getAttribute('data-tab');
+                const tabContent = document.getElementById(tabId);
+                
+                // Remove active class from all buttons and contents
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                
+                // Add active class to clicked button and corresponding content
+                button.classList.add('active');
+                tabContent.classList.add('active');
+            });
+        });
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Notification functionality
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // PDF download simulation
+        function downloadPDF() {
+            showNotification('PDF download started!');
+            // In a real implementation, this would trigger an actual PDF download
+            setTimeout(() => {
+                // Simulate download completion
+                showNotification('PDF downloaded successfully!');
+            }, 2000);
+        }
+
+        // Add active class to navigation links based on scroll position
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('section[id]');
+            const scrollY = window.pageYOffset;
+            
+            sections.forEach(section => {
+                const sectionHeight = section.offsetHeight;
+                const sectionTop = section.offsetTop - 100;
+                const sectionId = section.getAttribute('id');
+                
+                if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+                    document.querySelector(`nav a[href*=${sectionId}]`)?.classList.add('active');
+                } else {
+                    document.querySelector(`nav a[href*=${sectionId}]`)?.classList.remove('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html
